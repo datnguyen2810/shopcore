@@ -3,6 +3,7 @@ package io.github.datnguyen2810.shopcore.product.dto;
 import io.github.datnguyen2810.shopcore.product.ProductStatus;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.extern.jackson.Jacksonized;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -11,6 +12,7 @@ import java.util.UUID;
 
 @Getter
 @Builder
+@Jacksonized
 public class ProductResponse {
     private final UUID id;
     private final String sku;

@@ -9,7 +9,9 @@ import io.github.datnguyen2810.shopcore.common.exception.ErrorCode;
 import io.github.datnguyen2810.shopcore.common.exception.InvalidRequestException;
 import io.github.datnguyen2810.shopcore.common.exception.ResourceNotFoundException;
 import io.github.datnguyen2810.shopcore.common.response.PageResponse;
+import io.github.datnguyen2810.shopcore.config.CacheConfig;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -69,6 +71,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @PreAuthorize("hasAuthority('CATALOG_MANAGE')")
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.PRODUCT_DETAIL, allEntries = true)
     public CategoryResponse updateCategory(UUID id, UpdateCategoryRequest request) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -109,6 +112,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @PreAuthorize("hasAuthority('CATALOG_MANAGE')")
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.PRODUCT_DETAIL, allEntries = true)
     public void deleteCategory(UUID id) {
         categoryRepository.deactivateById(id, Instant.now());
     }

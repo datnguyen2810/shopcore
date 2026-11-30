@@ -7,6 +7,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import io.github.datnguyen2810.shopcore.config.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
@@ -101,6 +104,7 @@ public class ProductServiceImpl implements ProductService{
     @Override
     @PreAuthorize("hasAuthority('CATALOG_MANAGE')")
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.PRODUCT_DETAIL, key = "#id")
     public ProductResponse updateProduct(UUID id, UpdateProductRequest request) {
         Product product = productRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -168,6 +172,7 @@ public class ProductServiceImpl implements ProductService{
     @Override
     @PreAuthorize("hasAuthority('CATALOG_MANAGE')")
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.PRODUCT_DETAIL, key = "#id")
     public ProductResponse changeStatus(UUID id, UpdateProductStatusRequest request) {
         Product product = productRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -204,6 +209,7 @@ public class ProductServiceImpl implements ProductService{
     @Override
     @PreAuthorize("hasAuthority('CATALOG_MANAGE')")
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.PRODUCT_DETAIL, key = "#id")
     public void deleteById(UUID id) {
         int updatedRows = productRepository.softDeleteById(id, ProductStatus.INACTIVE, Instant.now());
         if (updatedRows == 0) {
@@ -216,6 +222,7 @@ public class ProductServiceImpl implements ProductService{
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = CacheConfig.PRODUCT_DETAIL, key = "#id")
     public ProductResponse getProductById(UUID id) {
         Product product = productRepository.findByIdAndStatusAndDeletedAtIsNullAndCategory_ActiveTrue(id, ProductStatus.ACTIVE)
                 .orElseThrow(() -> new ResourceNotFoundException(

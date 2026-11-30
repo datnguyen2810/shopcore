@@ -15,6 +15,14 @@ spring:
     compose:
       lifecycle-management: start-only
 
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 500ms
+      timeout: 500ms
+
 app:
   jwt:
     issuer: shopcore-api
@@ -26,6 +34,8 @@ app:
     enabled: true
     order-expiration-interval: 1m
     refresh-token-cleanup-cron: "0 0 3 * * *"
+  cache:
+    product-detail-ttl: ${PRODUCT_DETAIL_CACHE_TTL:5m}
 
 management:
   endpoints:
