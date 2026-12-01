@@ -1,6 +1,11 @@
 package io.github.datnguyen2810.shopcore.auth.security;
 
+import io.github.datnguyen2810.shopcore.auth.ratelimit.LoginIpRateLimitFilter;
+import io.github.datnguyen2810.shopcore.auth.ratelimit.LoginRateLimiter;
+import io.github.datnguyen2810.shopcore.auth.ratelimit.LoginRateLimitProperties;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -14,7 +19,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.HashSet;
 import java.util.List;
@@ -23,6 +30,7 @@ import java.util.Set;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
+@EnableConfigurationProperties(LoginRateLimitProperties.class)
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -32,8 +40,15 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            JwtAuthenticationConverter jwtAuthenticationConverter
+            JwtAuthenticationConverter jwtAuthenticationConverter,
+            ObjectProvider<LoginRateLimiter> limiterProvider,
+            JsonMapper jsonMapper
     ) throws Exception {
+        // Slice test của feature khác có thể không có limiter; ứng dụng đầy đủ bắt buộc có bean này ở AuthController.
+        LoginRateLimiter limiter = limiterProvider.getIfAvailable();
+        if (limiter != null) {
+            http.addFilterBefore(new LoginIpRateLimitFilter(limiter, jsonMapper), BearerTokenAuthenticationFilter.class);
+        }
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)

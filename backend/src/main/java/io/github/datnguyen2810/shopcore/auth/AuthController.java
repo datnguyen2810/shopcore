@@ -1,9 +1,11 @@
 package io.github.datnguyen2810.shopcore.auth;
 
 import io.github.datnguyen2810.shopcore.auth.dto.*;
+import io.github.datnguyen2810.shopcore.auth.ratelimit.LoginRateLimiter;
 import io.github.datnguyen2810.shopcore.common.response.ApiResponse;
 import io.github.datnguyen2810.shopcore.user.dto.UserResponse;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +23,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
+    private final LoginRateLimiter loginRateLimiter;
 
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<UserResponse>> register(@RequestBody @Valid RegisterRequest request) {
@@ -31,7 +34,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<LoginResponse>> login(@RequestBody @Valid LoginRequest request) {
+    public ResponseEntity<ApiResponse<LoginResponse>> login(
+            @RequestBody @Valid LoginRequest request,
+            HttpServletRequest httpRequest
+    ) {
+        // Body đã hợp lệ; kiểm tra tầng IP + username trước khi query user và so khớp mật khẩu.
+        loginRateLimiter.consumeIpUsernameOrThrow(httpRequest.getRemoteAddr(), request.getUsername());
         LoginResponse result = authService.login(request);
 
         ApiResponse<LoginResponse> reponse = ApiResponse.of(HttpStatus.OK, "Login successfully", result);

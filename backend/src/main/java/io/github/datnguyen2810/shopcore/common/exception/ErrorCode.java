@@ -63,6 +63,14 @@ public enum ErrorCode {
             HttpStatus.UNAUTHORIZED,
             "Invalid username or password"
     ),
+    LOGIN_RATE_LIMIT_EXCEEDED(
+            HttpStatus.TOO_MANY_REQUESTS,
+            "Too many login attempts. Please try again later"
+    ),
+    LOGIN_RATE_LIMIT_UNAVAILABLE(
+            HttpStatus.SERVICE_UNAVAILABLE,
+            "Login rate limiting service is temporarily unavailable"
+    ),
     UNAUTHORIZED(
             HttpStatus.UNAUTHORIZED,
             "Authentication is required or token is invalid"

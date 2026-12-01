@@ -1,5 +1,6 @@
 server:
   port: ${SERVER_PORT:8080}
+  forward-headers-strategy: none
 
 spring:
   application:
@@ -30,12 +31,25 @@ app:
     access-token-ttl: 15m
     secret: "JQ7/Nri+12/9AhoPcGjpdjMAwEJtAR0B7Lxl5BL3fl4="
     refresh-token-ttl: 7d
+
   scheduling:
     enabled: true
     order-expiration-interval: 1m
     refresh-token-cleanup-cron: "0 0 3 * * *"
+
   cache:
     product-detail-ttl: ${PRODUCT_DETAIL_CACHE_TTL:5m}
+
+  rate-limit:
+    login:
+      enabled: ${LOGIN_RATE_LIMIT_ENABLED:true}
+      key-prefix: shopcore:v1:ratelimit:login:sliding-log
+      ip:
+        limit: ${LOGIN_IP_LIMIT:20}
+        window: ${LOGIN_IP_WINDOW:1m}
+      ip-username:
+        limit: ${LOGIN_IP_USERNAME_LIMIT:5}
+        window: ${LOGIN_IP_USERNAME_WINDOW:5m}
 
 management:
   endpoints:

@@ -1,8 +1,11 @@
 package io.github.datnguyen2810.shopcore.common.exception;
 
+import io.github.datnguyen2810.shopcore.auth.ratelimit.LoginRateLimitExceededException;
+import io.github.datnguyen2810.shopcore.auth.ratelimit.LoginRateLimitUnavailableException;
 import io.github.datnguyen2810.shopcore.common.response.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -20,6 +23,26 @@ import java.util.Map;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(LoginRateLimitExceededException.class)
+    ResponseEntity<ErrorResponse> handleLoginRateLimitExceeded(
+            LoginRateLimitExceededException exception,
+            HttpServletRequest request
+    ) {
+        ResponseEntity<ErrorResponse> response = buildResponse(
+                exception.getErrorCode(), exception.getMessage(), request, null);
+        return ResponseEntity.status(response.getStatusCode())
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(exception.getRetryAfterSeconds()))
+                .body(response.getBody());
+    }
+
+    @ExceptionHandler(LoginRateLimitUnavailableException.class)
+    ResponseEntity<ErrorResponse> handleLoginRateLimitUnavailable(
+            LoginRateLimitUnavailableException exception,
+            HttpServletRequest request
+    ) {
+        return buildResponse(exception.getErrorCode(), exception.getMessage(), request, null);
+    }
 
     @ExceptionHandler(ConflictException.class)
     ResponseEntity<ErrorResponse> handleConflict(ConflictException exception, HttpServletRequest request) {
